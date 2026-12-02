@@ -721,6 +721,8 @@ async def get_all_models_responses(request: Request, user: UserModel) -> list:
                 if provider:
                     model['provider'] = provider
 
+                model['connection_name'] = api_config.get('name') or url or provider or connection_type
+
     log.debug('get_all_models:responses() %s', responses)
     return responses
 

@@ -67,6 +67,7 @@ async def fetch_ollama_models(request: Request, user: UserModel = None):
             'ollama': model,
             'loaded': 'expires_at' in model,
             'connection_type': model.get('connection_type', 'local'),
+            'connection_name': model.get('connection_name') or model.get('connection_type'),
             'tags': model.get('tags', []),
         }
         for model in raw_ollama_models['models']
@@ -178,6 +179,7 @@ async def get_all_models(request, refresh: bool = False, user: UserModel = None)
             'created': 0,
             'owned_by': 'router',
             'router': True,
+            'connection_name': 'Router',
         }
         for model in config.get('router.models') or []
     ]
@@ -269,6 +271,7 @@ async def get_all_models(request, refresh: bool = False, user: UserModel = None)
                 'created': custom_model.created_at,
                 'owned_by': owned_by,
                 'connection_type': connection_type,
+                'connection_name': base_model.get('connection_name') if base_model else connection_type,
                 'preset': True,
                 **({'pipe': pipe} if pipe is not None else {}),
                 **({'provider': base_model.get('provider')} if base_model and base_model.get('provider') else {}),

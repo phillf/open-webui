@@ -272,6 +272,11 @@ type BaseModel = {
 	name: string;
 	info?: ModelConfig;
 	owned_by: 'ollama' | 'openai' | 'router' | 'machine' | 'terminal';
+	// Connection-endpoint metadata used to group models in the selector.
+	// `connection_name` is a friendly, configured label; the others are fallbacks.
+	connection_name?: string;
+	connection_type?: string;
+	provider?: string;
 };
 
 export interface OpenAIModel extends BaseModel {

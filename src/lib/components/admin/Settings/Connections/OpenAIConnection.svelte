@@ -59,7 +59,7 @@
 						: ''}"
 					on:click={() => (showConfigModal = true)}
 				>
-					{url || $i18n.t('API Base URL')}
+					{config?.name || url || $i18n.t('API Base URL')}
 				</button>
 
 				{#if pipeline}

@@ -59,7 +59,7 @@
 			class:opacity-50={!(config?.enable ?? true)}
 			on:click={() => (showConfigModal = true)}
 		>
-			{url || $i18n.t('Enter URL (e.g. http://localhost:11434)')}
+			{config?.name || url || $i18n.t('Enter URL (e.g. http://localhost:11434)')}
 		</button>
 	</Tooltip>
 

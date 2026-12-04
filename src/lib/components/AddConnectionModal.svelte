@@ -37,6 +37,7 @@
 
 	let connectionType = 'external';
 	let provider = '';
+	let name = '';
 	let prefixId = '';
 	let enable = true;
 	let apiVersion = '';
@@ -233,6 +234,7 @@
 			config: {
 				enable: enable,
 				tags: tags,
+				name: name,
 				prefix_id: prefixId,
 				model_ids: modelIds,
 				connection_type: connectionType,
@@ -256,6 +258,7 @@
 		key = '';
 		auth_type = 'bearer';
 		forwardCookies = false;
+		name = '';
 		prefixId = '';
 		passthroughParams = '';
 		showAdvanced = false;
@@ -283,6 +286,7 @@
 
 			enable = connection.config?.enable ?? true;
 			tags = normalizeTags(connection.config?.tags);
+			name = connection?.config?.name ?? '';
 			prefixId = connection.config?.prefix_id ?? '';
 			passthroughParams = Array.isArray(connection.config?.passthrough_params)
 				? connection.config.passthrough_params.join(', ')
@@ -356,24 +360,29 @@
 					}}
 				>
 					<div>
-						<div class="flex gap-2">
-							<div class="flex w-full justify-between items-center">
-								<div class=" text-xs text-base-500">{$i18n.t('Connection Type')}</div>
+						<div class="flex gap-2 mt-1.5">
+							<div class="flex flex-col w-full">
+								<label
+									for="name-input"
+									class={`mb-0.5 text-xs text-base-500
+								`}>{$i18n.t('Endpoint Name')}</label
+								>
 
-								<div class="">
-									<button
-										on:click={() => {
-											connectionType = connectionType === 'local' ? 'external' : 'local';
-										}}
-										type="button"
-										class=" text-xs text-base-700 dark:text-base-300"
+								<div class="flex-1">
+									<Tooltip
+										content={$i18n.t(
+											'A friendly name for this endpoint. It is shown above the models in the picker and sent to the provider as the connection name. Leave empty to use the URL.'
+										)}
 									>
-										{#if connectionType === 'local'}
-											{$i18n.t('Local')}
-										{:else}
-											{$i18n.t('External')}
-										{/if}
-									</button>
+										<input
+											class={`w-full text-sm ${inputClass}`}
+											type="text"
+											id="name-input"
+											bind:value={name}
+											placeholder={$i18n.t('Endpoint Name')}
+											autocomplete="off"
+										/>
+									</Tooltip>
 								</div>
 							</div>
 						</div>
@@ -383,7 +392,7 @@
 								<label
 									for="url-input"
 									class={`mb-0.5 text-xs text-base-500
-								`}>{$i18n.t('URL')}</label
+								`}>{$i18n.t('Endpoint URL')}</label
 								>
 
 								<div class="flex-1">
@@ -445,6 +454,23 @@
 								<Tooltip content={enable ? $i18n.t('Enabled') : $i18n.t('Disabled')}>
 									<Switch id="toggle-connection" bind:state={enable} />
 								</Tooltip>
+							</div>
+						</div>
+
+						<div class="flex gap-2">
+							<div class="flex w-full justify-between items-center">
+								<div class=" text-xs text-base-500">{$i18n.t('Connection Type')}</div>
+
+								<div class="">
+									<select
+										bind:value={connectionType}
+										class="text-xs text-base-700 dark:text-base-300 bg-transparent pr-5 outline-hidden"
+									>
+										<option value="local">{$i18n.t('Local')}</option>
+										<option value="external">{$i18n.t('External')}</option>
+										<option value="internal">{$i18n.t('Internal')}</option>
+									</select>
+								</div>
 							</div>
 						</div>
 
@@ -629,32 +655,32 @@
 								</div>
 							{/if}
 
-							<div class="flex gap-2 mt-2">
-								<div class="flex flex-col w-full">
-									<label
-										for="prefix-id-input"
-										class={`mb-0.5 text-xs text-base-500
+								<div class="flex gap-2 mt-2">
+									<div class="flex flex-col w-full">
+										<label
+											for="prefix-id-input"
+											class={`mb-0.5 text-xs text-base-500
 								`}>{$i18n.t('Prefix ID')}</label
-									>
-
-									<div class="flex-1">
-										<Tooltip
-											content={$i18n.t(
-												'Prefix ID is used to avoid conflicts with other connections by adding a prefix to the model IDs - leave empty to disable'
-											)}
 										>
-											<input
-												class={`w-full text-sm ${inputClass}`}
-												type="text"
-												id="prefix-id-input"
-												bind:value={prefixId}
-												placeholder={$i18n.t('Prefix ID')}
-												autocomplete="off"
-											/>
-										</Tooltip>
+
+										<div class="flex-1">
+											<Tooltip
+												content={$i18n.t(
+													'Prefix ID is used to avoid conflicts with other connections by adding a prefix to the model IDs - leave empty to disable'
+												)}
+											>
+												<input
+													class={`w-full text-sm ${inputClass}`}
+													type="text"
+													id="prefix-id-input"
+													bind:value={prefixId}
+													placeholder={$i18n.t('Prefix ID')}
+													autocomplete="off"
+												/>
+											</Tooltip>
+										</div>
 									</div>
 								</div>
-							</div>
 
 							{#if !ollama}
 								<div class="flex flex-row justify-between items-center w-full mt-2">

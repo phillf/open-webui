@@ -108,8 +108,10 @@ describe('groupItemsByConnection', () => {
 
 	it('keeps items in their original order within a group', () => {
 		const layout = groupItemsByConnection(items, { hideSingleGroup: false });
-		const workItems = layout.entries.filter((e) => !isGroupEntry(e) && e.groupName === 'Work');
-		expect(workItems.map((e) => (e as any).item.model.id)).toEqual(['g1m1', 'g1m2']);
+		const workItems = layout.entries.filter(
+			(e): e is Extract<GroupEntry, { type: 'item' }> => !isGroupEntry(e) && e.groupName === 'Work'
+		);
+		expect(workItems.map((e) => e.item.model.id)).toEqual(['g1m1', 'g1m2']);
 	});
 
 	it('flattens item flat indices in order', () => {

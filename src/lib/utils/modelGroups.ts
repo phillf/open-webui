@@ -118,7 +118,7 @@ export function groupItemsByConnection(
 		group.items.push(item);
 	});
 
-	let ordered = [...groups.values()];
+	const ordered = [...groups.values()];
 	if (sort) {
 		ordered.sort((a, b) => a.name.localeCompare(b.name));
 	}
@@ -160,7 +160,7 @@ export function groupItemsByConnection(
 
 	// itemFlatIndex[originalIndex] is the flat position of that item, so the
 	// selector can map `selectedModelIdx` (a filteredItems index) to its row.
-	const itemFlatIndex = items.map((item) => flatByItem.get(item));
+	const itemFlatIndex = items.map((item) => flatByItem.get(item) ?? 0);
 
 	return {
 		entries,

@@ -70,7 +70,9 @@
 			class:opacity-50={!(config?.enable ?? true)}
 			on:click={() => (showConfigModal = true)}
 		>
-			<span class="truncate">{url || $i18n.t('Enter URL (e.g. http://localhost:11434)')}</span>
+			<span class="truncate"
+				>{config?.name || url || $i18n.t('Enter URL (e.g. http://localhost:11434)')}</span
+			>
 			<span
 				class="shrink-0 rounded-full bg-base-100 px-1.5 py-0.5 text-[0.625rem] leading-none text-base-500 dark:bg-base-0/6 dark:text-base-400"
 				>Ollama</span

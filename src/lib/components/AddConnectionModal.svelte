@@ -42,6 +42,7 @@
 
 	let connectionType = 'external';
 	let provider = '';
+	let name = '';
 	let prefixId = '';
 	let enable = true;
 	let apiVersion = '';
@@ -285,6 +286,7 @@
 			config: {
 				enable: enable,
 				tags: tags,
+				name: name,
 				prefix_id: prefixId,
 				model_ids: modelIds,
 				connection_type: connectionType,
@@ -309,6 +311,7 @@
 		key = '';
 		auth_type = 'bearer';
 		forwardCookies = false;
+		name = '';
 		prefixId = '';
 		passthroughParams = '';
 		showAdvanced = false;
@@ -339,6 +342,7 @@
 
 			enable = connection.config?.enable ?? true;
 			tags = normalizeTags(connection.config?.tags);
+			name = connection?.config?.name ?? '';
 			prefixId = connection.config?.prefix_id ?? '';
 			passthroughParams = Array.isArray(connection.config?.passthrough_params)
 				? connection.config.passthrough_params.join(', ')
@@ -412,24 +416,29 @@
 					}}
 				>
 					<div>
-						<div class="flex gap-2">
-							<div class="flex w-full justify-between items-center">
-								<div class=" text-xs text-base-500">{$i18n.t('Connection Type')}</div>
+						<div class="flex gap-2 mt-1.5">
+							<div class="flex flex-col w-full">
+								<label
+									for="name-input"
+									class={`mb-0.5 text-xs text-base-500
+								`}>{$i18n.t('Endpoint Name')}</label
+								>
 
-								<div class="">
-									<button
-										on:click={() => {
-											connectionType = connectionType === 'local' ? 'external' : 'local';
-										}}
-										type="button"
-										class=" text-xs text-base-700 dark:text-base-300"
+								<div class="flex-1">
+									<Tooltip
+										content={$i18n.t(
+											'A friendly name for this endpoint. It is shown above the models in the picker and sent to the provider as the connection name. Leave empty to use the URL.'
+										)}
 									>
-										{#if connectionType === 'local'}
-											{$i18n.t('Local')}
-										{:else}
-											{$i18n.t('External')}
-										{/if}
-									</button>
+										<input
+											class={`w-full text-sm ${inputClass}`}
+											type="text"
+											id="name-input"
+											bind:value={name}
+											placeholder={$i18n.t('Endpoint Name')}
+											autocomplete="off"
+										/>
+									</Tooltip>
 								</div>
 							</div>
 						</div>
@@ -549,6 +558,23 @@
 								</a>
 							</div>
 						{/if}
+
+						<div class="flex gap-2">
+							<div class="flex w-full justify-between items-center">
+								<div class=" text-xs text-base-500">{$i18n.t('Connection Type')}</div>
+
+								<div class="">
+									<select
+										bind:value={connectionType}
+										class="text-xs text-base-700 dark:text-base-300 bg-transparent pr-5 outline-hidden"
+									>
+										<option value="local">{$i18n.t('Local')}</option>
+										<option value="external">{$i18n.t('External')}</option>
+										<option value="internal">{$i18n.t('Internal')}</option>
+									</select>
+								</div>
+							</div>
+						</div>
 
 						<div class="flex gap-2 mt-2">
 							<div class="flex flex-col w-full">

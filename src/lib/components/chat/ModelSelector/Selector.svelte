@@ -302,6 +302,8 @@
 							return item.model?.connection_type === 'local';
 						} else if (selectedConnectionType === 'external') {
 							return item.model?.connection_type === 'external';
+						} else if (selectedConnectionType === 'internal') {
+							return item.model?.connection_type === 'internal';
 						}
 					})
 			: items
@@ -320,6 +322,8 @@
 							return item.model?.connection_type === 'local';
 						} else if (selectedConnectionType === 'external') {
 							return item.model?.connection_type === 'external';
+						} else if (selectedConnectionType === 'internal') {
+							return item.model?.connection_type === 'internal';
 						}
 					})
 	).filter((item) => includeHidden || !(item.model?.info?.meta?.hidden ?? false));
@@ -377,6 +381,9 @@
 			: []),
 		...(items.find((item) => item.model?.connection_type === 'external')
 			? [{ value: 'connection:external', label: $i18n.t('External') }]
+			: []),
+		...(items.find((item) => item.model?.connection_type === 'internal')
+			? [{ value: 'connection:internal', label: $i18n.t('Internal') }]
 			: []),
 		...tags.map((tag) => ({ value: `tag:${tag}`, label: tag }))
 	];

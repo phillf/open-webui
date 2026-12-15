@@ -42,6 +42,12 @@
 		resolveLocalizedModelName
 	} from '$lib/utils/localizedContent';
 	import { getModels } from '$lib/apis';
+	import {
+		groupItemsByConnection,
+		computeVisibleRange,
+		isGroupEntry,
+		itemFlatIndex
+	} from '$lib/utils/modelGroups';
 
 	import ChevronDown from '$lib/components/icons/ChevronDown.svelte';
 	import Check from '$lib/components/icons/Check.svelte';
@@ -419,7 +425,8 @@
 		}
 
 		// Set the virtual scroll position so the selected item is rendered and centered
-		const targetScrollTop = Math.max(0, selectedModelIdx * ITEM_HEIGHT - 128 + ITEM_HEIGHT / 2);
+		const selectedFlat = itemFlatIndex(groupedLayout, selectedModelIdx);
+		const targetScrollTop = Math.max(0, selectedFlat * ITEM_HEIGHT - 128 + ITEM_HEIGHT / 2);
 		listScrollTop = targetScrollTop;
 
 		await tick();
@@ -872,11 +879,17 @@
 		};
 	};
 
-	$: visibleStart = Math.max(0, Math.floor(listScrollTop / ITEM_HEIGHT) - OVERSCAN);
-	$: visibleEnd = Math.min(
-		filteredItems.length,
-		Math.ceil((listScrollTop + listViewportHeight) / ITEM_HEIGHT) + OVERSCAN
-	);
+	// Flat-row visibility range for the grouped virtual-scroller (uniform 32px rows).
+	let start = 0;
+	let end = 0;
+	$: groupedLayout = groupItemsByConnection(filteredItems, { hideSingleGroup: true });
+	$: ({ start, end } = computeVisibleRange(
+		groupedLayout.totalRows,
+		listScrollTop,
+		listViewportHeight,
+		ITEM_HEIGHT,
+		OVERSCAN
+	));
 </script>
 
 <ConfirmDialog
@@ -951,7 +964,7 @@
 								aria-controls="model-selector-list"
 								aria-activedescendant={filteredItems.length + downloadTargets.length > 0 &&
 								(selectedModelIdx >= filteredItems.length ||
-									(selectedModelIdx >= visibleStart && selectedModelIdx < visibleEnd))
+									(selectedModelIdx >= start && selectedModelIdx < end))
 									? `model-option-${selectedModelIdx}`
 									: undefined}
 								on:keydown={(e) => {
@@ -980,14 +993,15 @@
 										selectedModelIdx = 0;
 									}
 
+									const selectedFlat = itemFlatIndex(groupedLayout, selectedModelIdx);
 									if (
 										listContainer &&
 										selectedModelIdx < filteredItems.length &&
-										(selectedModelIdx < visibleStart || selectedModelIdx >= visibleEnd)
+										(selectedFlat < start || selectedFlat >= end)
 									) {
 										listScrollTop = Math.max(
 											0,
-											selectedModelIdx * ITEM_HEIGHT - 128 + ITEM_HEIGHT / 2
+											selectedFlat * ITEM_HEIGHT - 128 + ITEM_HEIGHT / 2
 										);
 										listContainer.scrollTop = listScrollTop;
 									}
@@ -1125,14 +1139,25 @@
 									listScrollTop = listContainer.scrollTop;
 								}}
 							>
-								<div style="height: {visibleStart * ITEM_HEIGHT}px;" />
-								{#each filteredItems.slice(visibleStart, visibleEnd) as item, i (item.value)}
-									{@const index = visibleStart + i}
+								<div style="height: {start * ITEM_HEIGHT}px;" />
+								{#each groupedLayout.entries.filter((e) => e.flatIndex >= start && e.flatIndex < end) as entry, ei (isGroupEntry(entry) ? `group:${entry.key}` : `item:${entry.itemIndex}`)}
+									{#if isGroupEntry(entry)}
+									<div
+										data-group-key={entry.key}
+										class="flex h-8 w-full select-none items-center gap-2 overflow-hidden px-2"
+									>
+										<span
+											class="min-w-0 text-sm font-semibold text-base-500 dark:text-base-300 break-words"
+										>
+											{entry.name}
+										</span>
+									</div>
+									{:else}
 									<ModelItem
 										onComment={(request) => (comments = request)}
 										bind:selectedModelIdx
-										{item}
-										{index}
+										item={entry.item}
+										index={entry.itemIndex}
 										value={primaryValue}
 										{pinModelHandler}
 										{unloadModelHandler}
@@ -1141,14 +1166,15 @@
 										{compareEnabled}
 										{selectedValues}
 										onClick={() => {
-											selectItem(item, index);
+											selectItem(entry.item, entry.itemIndex);
 										}}
 										onEdit={() => {
 											show = false;
 										}}
 									/>
+									{/if}
 								{/each}
-								<div style="height: {(filteredItems.length - visibleEnd) * ITEM_HEIGHT}px;" />
+								<div style="height: {(groupedLayout.totalRows - end) * ITEM_HEIGHT}px;" />
 							</div>
 						{/if}
 

@@ -968,7 +968,7 @@ async def get_tools_valves_spec_by_id(
         Valves = tools_module.Valves
         schema = Valves.schema()
         # Resolve dynamic options for select dropdowns
-        schema = resolve_valves_schema_options(Valves, schema, user)
+        schema = resolve_valves_schema_options(Valves, schema, user, request)
         return schema
     return None
 
@@ -1112,7 +1112,7 @@ async def get_tools_user_valves_spec_by_id(
         UserValves = tools_module.UserValves
         schema = UserValves.schema()
         # Resolve dynamic options for select dropdowns
-        schema = resolve_valves_schema_options(UserValves, schema, user)
+        schema = resolve_valves_schema_options(UserValves, schema, user, request)
         return schema
     return None
 

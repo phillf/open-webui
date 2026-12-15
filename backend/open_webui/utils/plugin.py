@@ -30,7 +30,7 @@ from open_webui.models.tools import Tools
 log = logging.getLogger(__name__)
 
 
-def resolve_valves_schema_options(valves_class: type, schema: dict, user: Any = None) -> dict:
+def resolve_valves_schema_options(valves_class: type, schema: dict, user: Any = None, request: Any = None) -> dict:
     """
     Resolve dynamic options in a Valves schema.
 
@@ -70,6 +70,9 @@ def resolve_valves_schema_options(valves_class: type, schema: dict, user: Any = 
         valves_class: The Valves or UserValves Pydantic model class
         schema: The JSON schema dict from valves_class.schema()
         user: Optional user object passed to methods that accept __user__
+        request: Optional caller request passed to methods that accept
+            __request__ (for host-derivation context only; see the security
+            note at the injection site below)
 
     Returns:
         Modified schema dict with resolved options
@@ -128,6 +131,11 @@ def resolve_valves_schema_options(valves_class: type, schema: dict, user: Any = 
                     kwargs['__user__'] = user.model_dump() if hasattr(user, 'model_dump') else user
                 if 'user' in params and user is not None:
                     kwargs['user'] = user.model_dump() if hasattr(user, 'model_dump') else user
+                # Security: the request object carries live session credentials.
+                # It is passed for context only (e.g. host derivation); this
+                # path must never extract, store, or log it or its headers.
+                if '__request__' in params and request is not None:
+                    kwargs['__request__'] = request
 
                 resolved_options = method(**kwargs) if kwargs else method()
 
